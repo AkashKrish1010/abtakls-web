@@ -595,3 +595,54 @@ h1, h2, h3, h4, h5, h6 {
     gap: 10px !important;
   }
 }
+
+/* ============================================
+   POMODORO TIMER RESPONSIVE STYLES
+   ============================================ */
+.pomodoro-timer-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pomodoro-timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pomodoro-reset-btn:hover {
+  background: rgba(124, 58, 237, 0.15) !important;
+  border-color: rgba(124, 58, 237, 0.4) !important;
+  color: var(--purple-400) !important;
+}
+
+.pomodoro-reset-btn:active {
+  transform: scale(0.92) !important;
+}
+
+@media (max-width: 640px) {
+  .pomodoro-timer-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .pomodoro-timer-controls {
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .pomodoro-timer-controls {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+}
+

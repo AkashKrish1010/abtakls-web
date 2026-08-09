@@ -240,6 +240,7 @@ function FocusTimer() {
   const [seconds, setSeconds] = useState(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState<"focus" | "break">("focus");
+  const [isResetting, setIsResetting] = useState(false);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -252,10 +253,13 @@ function FocusTimer() {
   }, [isRunning, seconds]);
 
   const toggleTimer = () => setIsRunning(!isRunning);
+
   const resetTimer = (newMode = mode) => {
     setIsRunning(false);
     setMode(newMode);
     setSeconds(newMode === "focus" ? 25 * 60 : 5 * 60);
+    setIsResetting(true);
+    setTimeout(() => setIsResetting(false), 500);
   };
 
   const mins = Math.floor(seconds / 60);
@@ -263,12 +267,12 @@ function FocusTimer() {
   const timeStr = `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 
   return (
-    <div className="glass-card" style={{ padding: "20px 24px", background: "rgba(124,58,237,0.04)", border: "1px solid rgba(124,58,237,0.2)" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "16px" }}>
+    <div className="glass-card pomodoro-timer-card" style={{ padding: "20px 24px", background: "rgba(124,58,237,0.04)", border: "1px solid rgba(124,58,237,0.2)" }}>
+      <div className="pomodoro-timer-wrapper">
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <div style={{
             width: "40px", height: "40px", borderRadius: "10px", background: "rgba(124,58,237,0.15)",
-            display: "flex", alignItems: "center", justifyContent: "center", color: "var(--purple-400)"
+            display: "flex", alignItems: "center", justifyContent: "center", color: "var(--purple-400)", flexShrink: 0
           }}>
             <Clock size={20} />
           </div>
@@ -278,28 +282,50 @@ function FocusTimer() {
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <div className="pomodoro-timer-controls">
           <div style={{ display: "flex", gap: "6px" }}>
             <button onClick={() => resetTimer("focus")} style={{
-              padding: "4px 10px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, border: "none", cursor: "pointer",
-              background: mode === "focus" ? "var(--purple-600)" : "var(--bg-elevated)", color: mode === "focus" ? "#fff" : "var(--text-muted)"
+              padding: "6px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, border: "none", cursor: "pointer",
+              background: mode === "focus" ? "var(--purple-600)" : "var(--bg-elevated)", color: mode === "focus" ? "#fff" : "var(--text-muted)",
+              transition: "all 0.2s ease"
             }}>Focus 25m</button>
             <button onClick={() => resetTimer("break")} style={{
-              padding: "4px 10px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, border: "none", cursor: "pointer",
-              background: mode === "break" ? "var(--amber-500)" : "var(--bg-elevated)", color: mode === "break" ? "#000" : "var(--text-muted)"
+              padding: "6px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: 600, border: "none", cursor: "pointer",
+              background: mode === "break" ? "var(--amber-500)" : "var(--bg-elevated)", color: mode === "break" ? "#000" : "var(--text-muted)",
+              transition: "all 0.2s ease"
             }}>Break 5m</button>
           </div>
 
-          <div style={{ fontFamily: "var(--font-heading), monospace", fontSize: "28px", fontWeight: 800, color: isRunning ? "var(--purple-400)" : "var(--text-primary)", minWidth: "80px" }}>
+          <div style={{ fontFamily: "var(--font-heading), monospace", fontSize: "28px", fontWeight: 800, color: isRunning ? "var(--purple-400)" : "var(--text-primary)", minWidth: "80px", textAlign: "center" }}>
             {timeStr}
           </div>
 
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <button onClick={toggleTimer} className="btn-primary" style={{ padding: "8px 16px", minHeight: "38px", fontSize: "13px" }}>
               {isRunning ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Start</>}
             </button>
-            <button onClick={() => resetTimer()} className="btn-ghost" style={{ padding: "8px 12px", minHeight: "38px" }} title="Reset timer">
-              <RotateCcw size={14} />
+            <button
+              onClick={() => resetTimer()}
+              className="btn-ghost pomodoro-reset-btn"
+              style={{
+                padding: "8px 12px",
+                minHeight: "38px",
+                minWidth: "38px",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer"
+              }}
+              title="Reset timer"
+              aria-label="Reset timer"
+            >
+              <RotateCcw
+                size={14}
+                style={{
+                  transition: "transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
+                  transform: isResetting ? "rotate(-360deg)" : "rotate(0deg)"
+                }}
+              />
             </button>
           </div>
         </div>
